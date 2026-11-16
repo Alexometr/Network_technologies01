@@ -1,22 +1,21 @@
-from motor.motor_asyncio import AsyncIOMotorClient
-from beanie import init_beanie
+from fastapi import FastAPI
+from database.connection import Settings
+from routes.users import user_router
+from routes.events import event_router
 
-from todo import todo_router
-from routes.routes import event_router
-from models.events import Event
+app = FastAPI()
+settings = Settings()
 
-
-app.include_router(todo_router)
+app.include_router(user_router, prefix="/user")
 app.include_router(event_router, prefix="/event")
 
+
 @app.on_event("startup")
-async def on_startup():
-    client = AsyncIOMotorClient("mongodb://localhost:27017")
-    await init_beanie(
-        database=client.planner_db,
-        document_models=[Event]
-    )
+async def init_db():
+    await settings.initialize_database()
     print("Успешное асинхронное подключение к MongoDB через Beanie!")
+
+
 @app.get("/")
 async def welcome() -> dict:
     return {"message": "Hello world"}

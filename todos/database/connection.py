@@ -1,30 +1,23 @@
-import os
-from sqlmodel import SQLModel, Session, create_engine
-from models.events import Event  # Импорт из папки models
+from beanie import init_beanie
+from motor.motor_asyncio import AsyncIOMotorClient
+from typing import Optional, Any, List
 from pydantic import BaseModel
-from typing import Any, List
+from pydantic_settings import BaseSettings
+from models.users import User
+from models.events import Event
 
-# ==========================================
-# SQLite
-# ==========================================
-database_file = "planner.db"
-database_connection_string = f"sqlite:///{database_file}"
+class Settings(BaseSettings):
+    DATABASE_URL: Optional[str] = None
 
-connect_args = {"check_same_thread": False}
-engine_url = create_engine(database_connection_string, echo=True, connect_args=connect_args)
+    async def initialize_database(self):
+        client = AsyncIOMotorClient(self.DATABASE_URL)
+        await init_beanie(
+            database=client.get_default_database(),
+            document_models=[Event, User]
+        )
 
-
-def conn():
-    if not os.path.exists(database_file):
-        SQLModel.metadata.create_all(engine_url)
-        print("База данных и таблицы успешно созданы с нуля!")
-    else:
-        print("Файл базы данных найден, пропускаем создание таблиц.")
-
-
-def get_session():
-    with Session(engine_url) as session:
-        yield session
+    class Config:
+        env_file = ".env"
 # ==========================================
 # MongoDB
 # ==========================================
