@@ -1,20 +1,47 @@
 from beanie import PydanticObjectId
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.templating import Jinja2Templates
 from database.connection import Database
 from models.events import Event, EventUpdate
-from typing import List
 
 event_router = APIRouter(
     tags=["Event"]
 )
 
+templates = Jinja2Templates(directory="templates/")
 event_database = Database(Event)
 
 
-@event_router.get("/", response_model=List[Event])
-async def retrieve_all_events() -> List[Event]:
+# Веб-интерфейс (Jinja2)
+@event_router.get("/")
+async def retrieve_all_events(request: Request):
     events = await event_database.get_all()
-    return events
+    return templates.TemplateResponse(
+        request=request,
+        name="events.html",
+        context={"events": events}
+    )
+
+
+@event_router.post("/")
+async def create_event_from_form(
+    request: Request,
+    new_event: Event = Depends(Event.as_form)
+):
+    await event_database.save(new_event)
+    events = await event_database.get_all()
+    return templates.TemplateResponse(
+        request=request,
+        name="events.html",
+        context={"events": events}
+    )
+
+
+# API-методы для Swagger (JSON)
+@event_router.post("/new")
+async def create_event(body: Event) -> dict:
+    await event_database.save(body)
+    return {"message": "Event created successfully"}
 
 
 @event_router.get("/{id}", response_model=Event)
@@ -26,14 +53,6 @@ async def retrieve_event(id: PydanticObjectId) -> Event:
             detail="Event with supplied ID does not exist"
         )
     return event
-
-
-@event_router.post("/new")
-async def create_event(body: Event) -> dict:
-    await event_database.save(body)
-    return {
-        "message": "Event created successfully"
-    }
 
 
 @event_router.put("/{id}", response_model=Event)
@@ -55,6 +74,4 @@ async def delete_event(id: PydanticObjectId) -> dict:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Event with supplied ID does not exist"
         )
-    return {
-        "message": "Event deleted successfully."
-    }
+    return {"message": "Event deleted successfully."}

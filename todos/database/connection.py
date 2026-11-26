@@ -5,6 +5,8 @@ from pydantic import BaseModel
 from pydantic_settings import BaseSettings
 from models.users import User
 from models.events import Event
+from model import Todo
+
 
 class Settings(BaseSettings):
     DATABASE_URL: Optional[str] = None
@@ -12,15 +14,14 @@ class Settings(BaseSettings):
     async def initialize_database(self):
         client = AsyncIOMotorClient(self.DATABASE_URL)
         await init_beanie(
-            database=client.get_default_database(),
-            document_models=[Event, User]
+            database=client["planner"],
+            document_models=[Event, User, Todo]
         )
 
     class Config:
         env_file = ".env"
-# ==========================================
-# MongoDB
-# ==========================================
+
+
 class Database:
     def __init__(self, model):
         self.model = model
@@ -43,9 +44,7 @@ class Database:
         doc_id = id
         des_body = body.model_dump()
         des_body = {k: v for k, v in des_body.items() if v is not None}
-
         update_query = {"$set": {field: value for field, value in des_body.items()}}
-
         doc = await self.get(doc_id)
         if not doc:
             return False
