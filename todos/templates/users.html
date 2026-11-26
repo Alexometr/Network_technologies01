@@ -1,0 +1,67 @@
+{% extends "home.html" %}
+
+{% block todo_container %}
+<main class="container">
+    <hr>
+
+    <!-- Блок уведомлений об успешном входе/регистрации или ошибке -->
+    {% if message %}
+    <div class="alert alert-info" role="alert">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Форма регистрации -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Регистрация (Sign Up)</h5>
+                    <form method="post" action="/user/web/signup">
+                        <div class="mb-2">
+                            <input type="email" name="email" class="form-control" placeholder="Email" required>
+                        </div>
+                        <div class="mb-2">
+                            <input type="password" name="password" class="form-control" placeholder="Пароль" required>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100">Зарегистрироваться</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Форма входа -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Вход (Sign In)</h5>
+                    <form method="post" action="/user/web/signin">
+                        <div class="mb-2">
+                            <input type="email" name="email" class="form-control" placeholder="Email" required>
+                        </div>
+                        <div class="mb-2">
+                            <input type="password" name="password" class="form-control" placeholder="Пароль" required>
+                        </div>
+                        <button type="submit" class="btn btn-outline-success w-100">Войти</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список зарегистрированных пользователей из MongoDB -->
+    <section class="container-fluid mt-3">
+        <h2 align="center">Users</h2>
+        <br>
+        <div class="card">
+            <ul class="list-group list-group-flush">
+                {% for user in users %}
+                <li class="list-group-item">
+                    {{ loop.index }}. <strong>{{ user.email }}</strong> (ID: {{ user.id }})
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+</main>
+{% endblock %}

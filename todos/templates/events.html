@@ -1,0 +1,37 @@
+{% extends "home.html" %}
+
+{% block todo_container %}
+<main class="container">
+    <hr>
+    <section class="container-fluid">
+        <form method="post" action="/event/">
+            <div class="col-auto">
+                <div class="input-group mb-3">
+                    <input aria-describedby="button-addon2" aria-label="Event title" class="form-control" name="title"
+                           placeholder="Название события" type="text" required/>
+                    <input aria-describedby="button-addon2" aria-label="Event description" class="form-control" name="description"
+                           placeholder="Описание события" type="text" required/>
+                    <button class="btn btn-outline-primary" data-mdb-ripple-color="dark" id="button-addon2"
+                            type="submit">
+                        Add Event
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="container-fluid">
+        <h2 align="center">Events</h2>
+        <br>
+        <div class="card">
+            <ul class="list-group list-group-flush">
+                {% for event in events %}
+                <li class="list-group-item">
+                    {{ loop.index }}. <strong>{{ event.title }}</strong> — {{ event.description }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+</main>
+{% endblock %}

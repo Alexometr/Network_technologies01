@@ -57,3 +57,7 @@ class Database:
             return False
         await doc.delete()
         return True
+
+
+# Хранение активной сессии в оперативной памяти сервера
+current_session = {"user_email": None}
