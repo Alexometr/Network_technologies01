@@ -2,45 +2,40 @@
 
 {% block todo_container %}
 <main class="container">
-    <hr>
-    <section class="container-fluid">
-        <form method="post">
-            <div class="col-auto">
-                <div class="input-group mb-3">
-                    <input type="text" name="item" value="{{ item }}" class="form-control"
-                           placeholder="Purchase Packt's Python workshop course"
-                           aria-label="Add a todo" aria-describedby="button-addon2" />
-                    <button class="btn btn-outline-primary" type="submit" id="button-addon2"
-                            data-mdb-ripple-color="dark">
-                        Add Todo
-                    </button>
-                </div>
+    {% if current_user %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span>Активный пользователь: <strong>{{ current_user }}</strong></span>
+            <a href="/user/web/logout" class="btn btn-sm btn-outline-danger">Выйти</a>
+        </div>
+
+        <form method="post" action="/todo" class="mb-4">
+            <div class="input-group">
+                <input class="form-control" name="item" placeholder="Новая задача..." type="text" required/>
+                <button class="btn btn-primary" type="submit">Добавить</button>
             </div>
         </form>
-    </section>
 
-    {% if todo %}
-    <article class="card container-fluid">
-        <br/>
-        <h4>Todo ID: {{ todo.id }}</h4>
-        <p>
-            <strong>Item: {{ todo.item }}</strong>
-        </p>
-    </article>
-    {% else %}
-    <section class="container-fluid">
-        <h2 align="center">Todos</h2>
-        <br>
+        <h3 class="mb-3">Мои задачи</h3>
         <div class="card">
             <ul class="list-group list-group-flush">
                 {% for todo in todos %}
-                <li class="list-group-item">
-                    {{ loop.index }}. <a href="/todo/{{ todo.id }}">{{ todo.item }}</a>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ loop.index }}. {{ todo.item }}</span>
+                    <form method="post" action="/todo/delete/{{ todo.id }}" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                    </form>
                 </li>
+                {% else %}
+                <li class="list-group-item text-muted">Задач пока нет.</li>
                 {% endfor %}
             </ul>
         </div>
-    </section>
+    {% else %}
+        <div class="alert alert-warning text-center">
+            <h4>Требуется авторизация</h4>
+            <p>Войдите в учётную запись, чтобы управлять задачами.</p>
+            <a href="/user/" class="btn btn-primary">Войти / Регистрация</a>
+        </div>
     {% endif %}
 </main>
 {% endblock %}

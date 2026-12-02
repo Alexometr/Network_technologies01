@@ -2,36 +2,55 @@
 
 {% block todo_container %}
 <main class="container">
-    <hr>
-    <section class="container-fluid">
-        <form method="post" action="/event/">
-            <div class="col-auto">
-                <div class="input-group mb-3">
-                    <input aria-describedby="button-addon2" aria-label="Event title" class="form-control" name="title"
-                           placeholder="Название события" type="text" required/>
-                    <input aria-describedby="button-addon2" aria-label="Event description" class="form-control" name="description"
-                           placeholder="Описание события" type="text" required/>
-                    <button class="btn btn-outline-primary" data-mdb-ripple-color="dark" id="button-addon2"
-                            type="submit">
-                        Add Event
-                    </button>
-                </div>
-            </div>
-        </form>
-    </section>
-
-    <section class="container-fluid">
-        <h2 align="center">Events</h2>
-        <br>
-        <div class="card">
-            <ul class="list-group list-group-flush">
-                {% for event in events %}
-                <li class="list-group-item">
-                    {{ loop.index }}. <strong>{{ event.title }}</strong> — {{ event.description }}
-                </li>
+    <h3 class="mb-3">Добавить событие</h3>
+    <form method="post" action="/event/" class="mb-4">
+        <div class="input-group">
+            <input class="form-control" name="title" placeholder="Название события" type="text" required/>
+            <input class="form-control" name="description" placeholder="Описание события" type="text" required/>
+            <select class="form-select" name="user_id">
+                <option value="">-- Без привязки к юзеру --</option>
+                {% for user in users %}
+                <option value="{{ user.id }}">{{ user.email }}</option>
                 {% endfor %}
-            </ul>
+            </select>
+            <button class="btn btn-primary" type="submit">Создать</button>
         </div>
-    </section>
+    </form>
+
+    <h3 class="mb-3">Список событий</h3>
+    <div class="card">
+        <ul class="list-group list-group-flush">
+            {% for event in events %}
+            <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ loop.index }}. {{ event.title }}</strong> — {{ event.description }}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <!-- Кнопка раскрытия формы редактирования -->
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ event.id }}">
+                            Изменить
+                        </button>
+                        <!-- Кнопка удаления -->
+                        <form method="post" action="/event/web/delete/{{ event.id }}" class="m-0">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Скрытая форма редактирования -->
+                <div class="collapse mt-2" id="edit-{{ event.id }}">
+                    <form method="post" action="/event/web/edit/{{ event.id }}" class="input-group input-group-sm">
+                        <input type="text" name="title" class="form-control" value="{{ event.title }}" required>
+                        <input type="text" name="description" class="form-control" value="{{ event.description }}" required>
+                        <button type="submit" class="btn btn-success">Сохранить</button>
+                    </form>
+                </div>
+            </li>
+            {% else %}
+            <li class="list-group-item text-muted">Событий пока нет.</li>
+            {% endfor %}
+        </ul>
+    </div>
 </main>
 {% endblock %}

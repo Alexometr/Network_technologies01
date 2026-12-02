@@ -1,25 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Packt Todo Application</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
-
+    <title>Planner Application (Jinja2 + MongoDB)</title>
+    <link href="https://jsdelivr.net" rel="stylesheet">
 </head>
-<body>
-    <header>
-        <nav class="navbar">
-            <div class="container-fluid">
-                <center>
-                    <h1>Packt Todo Application</h1>
-                </center>
-            </div>
-        </nav>
-    </header>
-    <div class="container-fluid">
-        {% block todo_container %}{% endblock %}
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/todo">Planner UI</a>
+        <div class="navbar-nav">
+            <a class="nav-link" href="/todo">Задачи (Todos)</a>
+            <a class="nav-link" href="/event/">События (Events)</a>
+            <a class="nav-link" href="/user/">Пользователь (Users)</a>
+        </div>
     </div>
+</nav>
+
+{% block todo_container %}{% endblock %}
+
+<script src="https://jsdelivr.net"></script>
 </body>
 </html>
