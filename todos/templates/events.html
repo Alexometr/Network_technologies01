@@ -7,13 +7,15 @@
         <div class="input-group">
             <input class="form-control" name="title" placeholder="Название события" type="text" required/>
             <input class="form-control" name="description" placeholder="Описание события" type="text" required/>
-            <select class="form-select" name="user_id">
+            <select class="form-control" name="user_id">
                 <option value="">-- Без привязки к юзеру --</option>
                 {% for user in users %}
                 <option value="{{ user.id }}">{{ user.email }}</option>
                 {% endfor %}
             </select>
-            <button class="btn btn-primary" type="submit">Создать</button>
+            <div class="input-group-append">
+                <button class="btn btn-primary" type="submit">Создать</button>
+            </div>
         </div>
     </form>
 
@@ -26,26 +28,21 @@
                     <div>
                         <strong>{{ loop.index }}. {{ event.title }}</strong> — {{ event.description }}
                     </div>
-                    <div class="d-flex gap-2">
-                        <!-- Кнопка раскрытия формы редактирования -->
-                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ event.id }}">
-                            Изменить
-                        </button>
-                        <!-- Кнопка удаления -->
-                        <form method="post" action="/event/web/delete/{{ event.id }}" class="m-0">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Скрытая форма редактирования -->
-                <div class="collapse mt-2" id="edit-{{ event.id }}">
-                    <form method="post" action="/event/web/edit/{{ event.id }}" class="input-group input-group-sm">
-                        <input type="text" name="title" class="form-control" value="{{ event.title }}" required>
-                        <input type="text" name="description" class="form-control" value="{{ event.description }}" required>
-                        <button type="submit" class="btn btn-success">Сохранить</button>
+                    <form method="post" action="/event/web/delete/{{ event.id }}" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
                     </form>
                 </div>
+
+                <details class="mt-2">
+                    <summary class="text-primary" style="cursor: pointer; font-size: 0.9rem;">Изменить</summary>
+                    <form method="post" action="/event/web/edit/{{ event.id }}" class="input-group input-group-sm mt-2">
+                        <input type="text" name="title" class="form-control" value="{{ event.title }}" required>
+                        <input type="text" name="description" class="form-control" value="{{ event.description }}" required>
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-success">Сохранить</button>
+                        </div>
+                    </form>
+                </details>
             </li>
             {% else %}
             <li class="list-group-item text-muted">Событий пока нет.</li>

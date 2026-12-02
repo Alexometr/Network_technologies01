@@ -1,24 +1,27 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Planner Application (Jinja2 + MongoDB)</title>
-    <link href="https://jsdelivr.net" rel="stylesheet">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packt Todo Application</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css">
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="/todo">Planner UI</a>
-        <div class="navbar-nav">
-            <a class="nav-link" href="/todo">Задачи (Todos)</a>
-            <a class="nav-link" href="/event/">События (Events)</a>
-            <a class="nav-link" href="/user/">Пользователь (Users)</a>
+<body>
+    <header class="mt-4 mb-3">
+        <div class="container-fluid text-center">
+            <h1>Packt Todo Application</h1>
+            <div class="btn-group mt-2" role="group">
+                <a href="/todo" class="btn btn-outline-primary">Задачи</a>
+                <a href="/event/" class="btn btn-outline-primary">События</a>
+                <a href="/user/" class="btn btn-outline-primary">Пользователь</a>
+            </div>
         </div>
+    </header>
+    <div class="container-fluid">
+        {% block todo_container %}{% endblock %}
     </div>
-</nav>
-
-{% block todo_container %}{% endblock %}
-
-<script src="https://jsdelivr.net"></script>
+    <script src="https://jquery.com"></script>
+    <script src="https://bootstrapcdn.com"></script>
 </body>
 </html>
