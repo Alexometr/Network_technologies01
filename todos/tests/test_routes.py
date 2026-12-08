@@ -1,9 +1,10 @@
 import httpx
 import pytest
+import pytest_asyncio
 from models.events import Event
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture(scope="module")
 async def mock_event() -> Event:
     new_event = Event(
         title="FastAPI Book Launch",
@@ -19,6 +20,7 @@ async def mock_event() -> Event:
 @pytest.mark.asyncio
 async def test_get_events(default_client: httpx.AsyncClient, mock_event: Event) -> None:
     response = await default_client.get("/event/")
+    print(f"\n[GET /event/] Ожидаемый код: 200 | Полученный код: {response.status_code}")
     assert response.status_code == 200
 
 
@@ -26,7 +28,7 @@ async def test_get_events(default_client: httpx.AsyncClient, mock_event: Event) 
 async def test_get_event(default_client: httpx.AsyncClient, mock_event: Event) -> None:
     url = f"/event/{str(mock_event.id)}"
     response = await default_client.get(url)
-
+    print(f"\n[GET /event/{{id}}] Ожидаемый код: 200 | Полученный код: {response.status_code}")
     assert response.status_code == 200
     assert response.json()["title"] == mock_event.title
 
@@ -41,7 +43,7 @@ async def test_post_event(default_client: httpx.AsyncClient) -> None:
         "location": "Online"
     }
     response = await default_client.post("/event/new", json=payload)
-
+    print(f"\n[POST /event/new] Ожидаемый код: 200 | Полученный код: {response.status_code}")
     assert response.status_code == 200
     assert response.json() == {"message": "Event created successfully"}
 
@@ -50,9 +52,8 @@ async def test_post_event(default_client: httpx.AsyncClient) -> None:
 async def test_update_event(default_client: httpx.AsyncClient, mock_event: Event) -> None:
     test_payload = {"title": "Updated FastAPI Event"}
     url = f"/event/{str(mock_event.id)}"
-
     response = await default_client.put(url, json=test_payload)
-
+    print(f"\n[PUT /event/{{id}}] Ожидаемый код: 200 | Полученный код: {response.status_code}")
     assert response.status_code == 200
     assert response.json()["title"] == test_payload["title"]
 
@@ -61,6 +62,6 @@ async def test_update_event(default_client: httpx.AsyncClient, mock_event: Event
 async def test_delete_event(default_client: httpx.AsyncClient, mock_event: Event) -> None:
     url = f"/event/{str(mock_event.id)}"
     response = await default_client.delete(url)
-
+    print(f"\n[DELETE /event/{{id}}] Ожидаемый код: 200 | Полученный код: {response.status_code}")
     assert response.status_code == 200
     assert response.json() == {"message": "Event deleted successfully."}
